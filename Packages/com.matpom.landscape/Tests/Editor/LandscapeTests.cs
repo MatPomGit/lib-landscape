@@ -55,6 +55,24 @@ namespace MatPom.Landscape.Editor.Tests
         }
 
         [Test]
+        public void DemoProducesSceneAndReusableAssets()
+        {
+            if (!Shader.Find("Universal Render Pipeline/Lit") ||
+                !Shader.Find("Universal Render Pipeline/Terrain/Lit")) Assert.Ignore("URP required.");
+            string scene = LandscapeBuilder.GenerateDemo();
+            string folder = scene.Substring(0, scene.LastIndexOf('/'));
+            try
+            {
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<SceneAsset>(scene));
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<TerrainLayer>(folder + "/Meadow.terrainlayer"));
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<TerrainLayer>(folder + "/Earth.terrainlayer"));
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Mesh>(folder + "/DecorativePath.asset"));
+                Assert.IsTrue(LandscapeBuilder.IsVisualPrefab(AssetDatabase.LoadAssetAtPath<GameObject>(folder + "/DemoTree.prefab")));
+            }
+            finally { AssetDatabase.DeleteAsset(folder); }
+        }
+
+        [Test]
         public void RejectsExcessResolutionAndMissingPrefab()
         {
             preset.heightResolution = 4097;
