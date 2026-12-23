@@ -2,26 +2,38 @@
   "schema_version": 1,
   "template_version": "1.0.0",
   "type": "lib",
-  "component_id": "REPLACE_LIB_ID",
-  "display_name": "REPLACE_LIB_TITLE",
+  "component_id": "lib-landskape",
+  "display_name": "MatPom Landscape",
   "version": "0.1.0",
-  "release_status": "scaffold",
-  "owner": "REPLACE_OWNER",
+  "release_status": "development",
+  "owner": "MatPomGit",
   "license_spdx": "Apache-2.0",
-  "language": "REPLACE_LANGUAGE",
-  "distribution_kind": "unselected",
-  "package_identifier": "REPLACE_PACKAGE_ID",
+  "language": "C#",
+  "distribution_kind": "upm",
+  "package_identifier": "com.matpom.landscape",
   "source_paths": [
-    "src"
+    "Packages/com.matpom.landscape"
   ],
   "api_contract": "config/api.json",
   "dependencies": [],
-  "peer_dependencies": [],
+  "peer_dependencies": [
+    {
+      "name": "Unity",
+      "version": "6000.7"
+    }
+  ],
   "consumers": [],
-  "supported_platforms": [],
-  "compatibility": [],
-  "repository_url": "REPLACE_REPOSITORY_URL",
-  "documentation_url": "REPLACE_DOCS_URL",
+  "supported_platforms": [
+    "Unity Editor 6000.7 Windows"
+  ],
+  "compatibility": [
+    {
+      "environment": "Unity Editor 6000.7",
+      "status": "NOT_RUN"
+    }
+  ],
+  "repository_url": "https://github.com/MatPomGit/lib-landskape",
+  "documentation_url": "https://github.com/MatPomGit/lib-landskape/tree/main/docs",
   "published_package_url": null,
   "dependency_lockfiles": []
 }

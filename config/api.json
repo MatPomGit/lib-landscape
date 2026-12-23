@@ -1,11 +1,25 @@
 {
   "schema_version": 1,
-  "name": "REPLACE_PACKAGE_ID",
+  "name": "com.matpom.landscape",
   "api_version": "0.1.0",
   "stability": "experimental",
-  "public_entrypoints": [],
-  "serialization_contracts": [],
+  "public_entrypoints": [
+    "MatPom.Landscape.Editor.LandscapePreset",
+    "MatPom.Landscape.Editor.LandscapeStyle",
+    "MatPom.Landscape.Editor.LandscapeBuilder.Height01",
+    "MatPom.Landscape.Editor.LandscapeBuilder.Heightmap",
+    "MatPom.Landscape.Editor.LandscapeBuilder.Validate",
+    "MatPom.Landscape.Editor.LandscapeBuilder.Generate",
+    "MatPom.Landscape.Editor.LandscapeBuilder.GenerateSelected",
+    "MatPom.Landscape.Editor.LandscapeBuilder.GenerateFromCommandLine",
+    "MatPom.Landscape.Editor.LandscapeBuilder.IsVisualPrefab"
+  ],
+  "serialization_contracts": [
+    "Unity LandscapePreset asset and generated scene/TerrainData"
+  ],
   "breaking_change_policy": "major_version_with_migration_guide",
   "deprecation_policy": "documented_before_removal",
-  "runtime_requirements": []
+  "runtime_requirements": [
+    "Unity Editor 6000.7"
+  ]
 }
