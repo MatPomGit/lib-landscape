@@ -24,6 +24,8 @@ namespace MatPom.Landscape.Editor
             if (p.vegetationCount > 0 && (p.vegetationPrefabs == null || p.vegetationPrefabs.Length == 0 ||
                 p.vegetationPrefabs.Any(x => !IsVisualPrefab(x))))
                 throw new ArgumentException("Assign persistent, visual-only prefab assets without scripts or non-visual components.");
+            if (p.accentTerrainLayer && !p.terrainLayer)
+                throw new ArgumentException("Assign the primary terrain layer before an accent layer.");
             var points = p.decorativePath ?? Array.Empty<Vector2>();
             if (points.Length > 256 || points.Length == 1 || points.Any(x =>
                 !Finite(x.x) || !Finite(x.y) || x.x < 0 || x.x > p.tileSize * p.tilesX ||
@@ -115,9 +117,7 @@ namespace MatPom.Landscape.Editor
             int i = Array.IndexOf(args, "-landscapePreset");
             if (i < 0)
             {
-                var defaults = ScriptableObject.CreateInstance<LandscapePreset>();
-                try { Debug.Log("Generated landscape: " + Generate(defaults)); }
-                finally { UnityEngine.Object.DestroyImmediate(defaults); }
+                Debug.Log("Generated landscape: " + GenerateDemo());
                 return;
             }
             if (i + 1 >= args.Length || !args[i + 1].StartsWith("Assets/", StringComparison.Ordinal))
@@ -126,11 +126,28 @@ namespace MatPom.Landscape.Editor
             Debug.Log("Generated landscape: " + Generate(preset));
         }
 
-        public static string Generate(LandscapePreset p)
+        [MenuItem("Tools/Landscape/Generate Demo")]
+        static void GenerateDemoMenu() => Debug.Log("Generated landscape: " + GenerateDemo());
+
+        // Self-contained decorative landscape for previewing a cinematic composition.
+        public static string GenerateDemo()
+        {
+            var preset = ScriptableObject.CreateInstance<LandscapePreset>();
+            preset.name = "Stylized Meadow";
+            preset.tileSize = 100;
+            preset.height = 24;
+            preset.heightResolution = 129;
+            try { return GenerateInternal(preset, true); }
+            finally { UnityEngine.Object.DestroyImmediate(preset); }
+        }
+
+        public static string Generate(LandscapePreset p) => GenerateInternal(p, false);
+
+        static string GenerateInternal(LandscapePreset p, bool demo)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Generate in Edit Mode.");
-            Validate(p);
+            if (!demo) Validate(p);
             if (!AssetDatabase.IsValidFolder(Output) &&
                 string.IsNullOrEmpty(AssetDatabase.CreateFolder("Assets", "GeneratedLandscapes")))
                 throw new IOException("Cannot create landscape output root.");
@@ -138,12 +155,14 @@ namespace MatPom.Landscape.Editor
             if (string.IsNullOrEmpty(AssetDatabase.CreateFolder(Output, name)))
                 throw new IOException("Cannot create landscape output folder.");
             string folder = Output + "/" + name;
-            AssetDatabase.CreateAsset(UnityEngine.Object.Instantiate(p), folder + "/Preset.asset");
             var original = SceneManager.GetActiveScene();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             try
             {
                 if (!SceneManager.SetActiveScene(scene)) throw new InvalidOperationException("Cannot activate output scene.");
+                if (demo) ConfigureDemo(p, folder);
+                Validate(p);
+                AssetDatabase.CreateAsset(UnityEngine.Object.Instantiate(p), folder + "/Preset.asset");
                 var root = new GameObject("Fictional Landscape");
                 var tiles = new Terrain[p.tilesX, p.tilesZ];
                 for (int z = 0; z < p.tilesZ; z++)
@@ -154,10 +173,17 @@ namespace MatPom.Landscape.Editor
                         data.SetHeights(0, 0, Heightmap(p, x, z));
                         if (p.terrainLayer)
                         {
-                            data.terrainLayers = new[] { p.terrainLayer };
+                            bool accent = p.accentTerrainLayer != null;
+                            data.terrainLayers = accent ? new[] { p.terrainLayer, p.accentTerrainLayer } : new[] { p.terrainLayer };
                             int n = data.alphamapResolution;
-                            var weight = new float[n, n, 1];
-                            for (int j = 0; j < n; j++) for (int k = 0; k < n; k++) weight[j, k, 0] = 1;
+                            var weight = new float[n, n, accent ? 2 : 1];
+                            for (int j = 0; j < n; j++) for (int k = 0; k < n; k++)
+                            {
+                                float amount = accent ? Mathf.SmoothStep(0f, 0.6f,
+                                    Noise((x + k / (float)(n - 1)) * 3, (z + j / (float)(n - 1)) * 3, p.seed)) : 0f;
+                                weight[j, k, 0] = 1f - amount;
+                                if (accent) weight[j, k, 1] = amount;
+                            }
                             data.SetAlphamaps(0, 0, weight);
                         }
                         AssetDatabase.CreateAsset(data, folder + $"/Terrain-{x}-{z}.asset");
@@ -180,13 +206,24 @@ namespace MatPom.Landscape.Editor
                 var light = new GameObject("Showcase Light");
                 light.transform.SetParent(root.transform, false);
                 light.transform.localRotation = Quaternion.Euler(40, -35, 0);
-                light.AddComponent<Light>().type = LightType.Directional;
+                var sun = light.AddComponent<Light>();
+                sun.type = LightType.Directional;
+                sun.intensity = 1.15f;
+                sun.shadows = LightShadows.Soft;
                 var cam = new GameObject("Showcase Camera") { tag = "MainCamera" };
                 cam.transform.SetParent(root.transform, false);
                 float width = p.tilesX * p.tileSize, length = p.tilesZ * p.tileSize;
                 cam.transform.localPosition = new Vector3(width * 0.5f, p.height + length * 0.22f, -length * 0.2f);
                 cam.transform.LookAt(new Vector3(width * 0.5f, p.height * 0.3f, length * 0.5f));
-                cam.AddComponent<Camera>().farClipPlane = Mathf.Max(width, length) * 2 + p.height;
+                var camera = cam.AddComponent<Camera>();
+                camera.farClipPlane = Mathf.Max(width, length) * 2 + p.height;
+                if (demo)
+                {
+                    camera.clearFlags = CameraClearFlags.SolidColor;
+                    camera.backgroundColor = new Color(0.55f, 0.72f, 0.85f);
+                    RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+                    RenderSettings.ambientLight = new Color(0.45f, 0.48f, 0.51f);
+                }
                 string scenePath = folder + "/Landscape.unity";
                 if (!EditorSceneManager.SaveScene(scene, scenePath)) throw new IOException("Cannot save landscape.");
                 return scenePath;
@@ -196,6 +233,81 @@ namespace MatPom.Landscape.Editor
                 try { if (original.IsValid() && original.isLoaded) SceneManager.SetActiveScene(original); }
                 finally { if (scene.IsValid() && scene.isLoaded) EditorSceneManager.CloseScene(scene, true); }
             }
+        }
+
+        static Material DemoMaterial(Shader shader, string folder, string name, Color color, float smoothness)
+        {
+            var material = new Material(shader) { name = name };
+            material.SetColor("_BaseColor", color);
+            material.SetFloat("_Smoothness", smoothness);
+            AssetDatabase.CreateAsset(material, folder + "/" + name + ".mat");
+            return material;
+        }
+
+        static TerrainLayer DemoLayer(string folder, string name, Color dark, Color light, int seed)
+        {
+            const int n = 32;
+            var texture = new Texture2D(n, n, TextureFormat.RGBA32, true)
+            { name = name, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear };
+            var pixels = new Color[n * n];
+            for (int z = 0; z < n; z++)
+            for (int x = 0; x < n; x++)
+                pixels[z * n + x] = Color.Lerp(dark, light, Hash(x, z, seed));
+            texture.SetPixels(pixels);
+            texture.Apply();
+            AssetDatabase.CreateAsset(texture, folder + "/" + name + "Texture.asset");
+            var layer = new TerrainLayer
+            { name = name, diffuseTexture = texture, tileSize = new Vector2(4, 4), smoothness = 0.1f };
+            AssetDatabase.CreateAsset(layer, folder + "/" + name + ".terrainlayer");
+            return layer;
+        }
+
+        static void ConfigureDemo(LandscapePreset preset, string folder)
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            var terrainShader = Shader.Find("Universal Render Pipeline/Terrain/Lit");
+            if (!shader || !terrainShader || !shader.isSupported || !terrainShader.isSupported)
+                throw new InvalidOperationException("A graphics-capable URP project with Lit and Terrain/Lit is required for the demo.");
+            preset.terrainLayer = DemoLayer(folder, "Meadow", new Color(.22f,.33f,.14f),
+                new Color(.38f,.51f,.24f), preset.seed);
+            preset.accentTerrainLayer = DemoLayer(folder, "Earth", new Color(.31f,.24f,.16f),
+                new Color(.53f,.43f,.28f), preset.seed + 1);
+            var terrainMaterial = new Material(terrainShader) { name = "MeadowTerrain" };
+            AssetDatabase.CreateAsset(terrainMaterial, folder + "/MeadowTerrain.mat");
+            preset.terrainMaterial = terrainMaterial;
+            var trunk = DemoMaterial(shader, folder, "Bark", new Color(.34f,.23f,.16f), .12f);
+            var leaves = DemoMaterial(shader, folder, "Leaves", new Color(.15f,.34f,.13f), .2f);
+            preset.pathMaterial = DemoMaterial(shader, folder, "Path", new Color(.57f,.44f,.31f), .16f);
+            preset.waterMaterial = DemoMaterial(shader, folder, "WaterPlaceholder", new Color(.12f,.38f,.48f), .8f);
+            preset.water = true;
+            preset.waterHeight = .40f;
+            preset.pathWidth = 2.5f;
+            preset.decorativePath = new[] { new Vector2(40, 15), new Vector2(48, 65),
+                new Vector2(40, 120), new Vector2(55, 180) };
+            var tree = new GameObject("Demo Tree");
+            try
+            {
+                MakePart(tree, "Trunk", PrimitiveType.Cylinder, new Vector3(0, 1.6f, 0),
+                    new Vector3(.65f, 1.6f, .65f), trunk);
+                MakePart(tree, "Canopy", PrimitiveType.Sphere, new Vector3(0, 3.9f, 0),
+                    new Vector3(3.2f, 3.9f, 3.2f), leaves);
+                var prefab = PrefabUtility.SaveAsPrefabAsset(tree, folder + "/DemoTree.prefab");
+                if (!prefab) throw new IOException("Cannot save decorative tree prefab.");
+                preset.vegetationPrefabs = new[] { prefab };
+                preset.vegetationCount = 100;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(tree); }
+        }
+
+        static void MakePart(GameObject root, string name, PrimitiveType type, Vector3 position, Vector3 scale, Material material)
+        {
+            var part = GameObject.CreatePrimitive(type);
+            part.name = name;
+            part.transform.SetParent(root.transform, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = scale;
+            part.GetComponent<MeshRenderer>().sharedMaterial = material;
+            UnityEngine.Object.DestroyImmediate(part.GetComponent<Collider>());
         }
 
         static float Surface(LandscapePreset p, Terrain[,] tiles, float x, float z)

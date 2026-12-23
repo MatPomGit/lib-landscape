@@ -13,7 +13,7 @@ namespace MatPom.Landscape.Editor
         [Min(100)] public float tileSize = 1000;
         [Min(1)] public float height = 180;
         public int heightResolution = 257;
-        public TerrainLayer terrainLayer;
+        public TerrainLayer terrainLayer, accentTerrainLayer;
         public Material terrainMaterial;
         public GameObject[] vegetationPrefabs = System.Array.Empty<GameObject>();
         [Range(0, 1000)] public int vegetationCount = 0;

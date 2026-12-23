@@ -13,6 +13,7 @@ class PackageContract(unittest.TestCase):
         manifest = json.loads((package / "package.json").read_text())
         contract = json.loads((ROOT / "config/api.json").read_text())
         self.assertEqual(contract["name"], manifest["name"])
+        self.assertIn("MatPom.Landscape.Editor.LandscapeBuilder.GenerateDemo", contract["public_entrypoints"])
         self.assertEqual(component["version"], manifest["version"])
         self.assertEqual(component["package_identifier"], manifest["name"])
         self.assertEqual({}, manifest["dependencies"])
