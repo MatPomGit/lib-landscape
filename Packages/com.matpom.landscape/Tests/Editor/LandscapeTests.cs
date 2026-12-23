@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
+using UnityEditor;
 
 namespace MatPom.Landscape.Editor.Tests
 {
@@ -27,6 +28,29 @@ namespace MatPom.Landscape.Editor.Tests
                 Assert.AreEqual(left[i,j], replay[i,j]);
                 if (j == 0) Assert.AreEqual(left[i,128], right[i,0]);
                 if (i == 0) Assert.AreEqual(left[128,j], top[0,j]);
+            }
+        }
+
+        [Test]
+        public void ScatterRejectsNonPersistentAndNonVisualPrefabs()
+        {
+            string path = "Assets/VisualPrefabTest-" + System.Guid.NewGuid().ToString("N") + ".prefab";
+            var obj = new GameObject("Decorative Object");
+            try
+            {
+                Assert.IsFalse(LandscapeBuilder.IsVisualPrefab(obj));
+                obj.AddComponent<MeshFilter>();
+                obj.AddComponent<MeshRenderer>();
+                var prefab = PrefabUtility.SaveAsPrefabAsset(obj, path);
+                Assert.IsTrue(LandscapeBuilder.IsVisualPrefab(prefab));
+                obj.AddComponent<BoxCollider>();
+                prefab = PrefabUtility.SaveAsPrefabAsset(obj, path);
+                Assert.IsFalse(LandscapeBuilder.IsVisualPrefab(prefab));
+            }
+            finally
+            {
+                Object.DestroyImmediate(obj);
+                AssetDatabase.DeleteAsset(path);
             }
         }
 

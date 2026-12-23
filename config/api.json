@@ -11,7 +11,8 @@
     "MatPom.Landscape.Editor.LandscapeBuilder.Validate",
     "MatPom.Landscape.Editor.LandscapeBuilder.Generate",
     "MatPom.Landscape.Editor.LandscapeBuilder.GenerateSelected",
-    "MatPom.Landscape.Editor.LandscapeBuilder.GenerateFromCommandLine"
+    "MatPom.Landscape.Editor.LandscapeBuilder.GenerateFromCommandLine",
+    "MatPom.Landscape.Editor.LandscapeBuilder.IsVisualPrefab"
   ],
   "serialization_contracts": [
     "Unity LandscapePreset asset and generated scene/TerrainData"

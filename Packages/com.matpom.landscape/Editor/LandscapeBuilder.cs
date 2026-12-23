@@ -22,8 +22,8 @@ namespace MatPom.Landscape.Editor
                 p.vegetationCount < 0 || p.vegetationCount > 1000)
                 throw new ArgumentException("Invalid landscape preset or resource limits.");
             if (p.vegetationCount > 0 && (p.vegetationPrefabs == null || p.vegetationPrefabs.Length == 0 ||
-                p.vegetationPrefabs.Any(x => !x || PrefabUtility.GetPrefabAssetType(x) == PrefabAssetType.NotAPrefab)))
-                throw new ArgumentException("Assign project prefab assets for decorative vegetation.");
+                p.vegetationPrefabs.Any(x => !IsVisualPrefab(x))))
+                throw new ArgumentException("Assign persistent, visual-only prefab assets without scripts or non-visual components.");
             var points = p.decorativePath ?? Array.Empty<Vector2>();
             if (points.Length > 256 || points.Length == 1 || points.Any(x =>
                 !Finite(x.x) || !Finite(x.y) || x.x < 0 || x.x > p.tileSize * p.tilesX ||
@@ -36,6 +36,18 @@ namespace MatPom.Landscape.Editor
                     throw new ArgumentException("Adjacent path points must differ.");
             if (p.water && (!p.waterMaterial || !Finite(p.waterHeight) || p.waterHeight < 0 || p.waterHeight > 1))
                 throw new ArgumentException("Assign a visual water material and normalized height.");
+        }
+
+        // Accept only passive visual prefab roots. No user scripts, animation or physics.
+        public static bool IsVisualPrefab(GameObject prefab)
+        {
+            if (!prefab || !AssetDatabase.Contains(prefab) ||
+                PrefabUtility.GetPrefabAssetType(prefab) == PrefabAssetType.NotAPrefab ||
+                AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GetAssetPath(prefab)) != prefab)
+                return false;
+            return prefab.GetComponentsInChildren<Component>(true).All(component => component &&
+                (component is Transform || component is MeshFilter || component is MeshRenderer ||
+                 component is SkinnedMeshRenderer || component is LODGroup));
         }
 
         static bool Finite(float x) => !float.IsNaN(x) && !float.IsInfinity(x);
