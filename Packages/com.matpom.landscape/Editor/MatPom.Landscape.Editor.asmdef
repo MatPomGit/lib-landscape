@@ -1,0 +1,7 @@
+{
+  "name": "MatPom.Landscape.Editor",
+  "rootNamespace": "MatPom.Landscape.Editor",
+  "includePlatforms": [
+    "Editor"
+  ]
+}

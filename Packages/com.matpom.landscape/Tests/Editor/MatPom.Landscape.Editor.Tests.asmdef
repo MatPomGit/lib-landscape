@@ -1,0 +1,13 @@
+{
+  "name": "MatPom.Landscape.Editor.Tests",
+  "references": [
+    "MatPom.Landscape.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}

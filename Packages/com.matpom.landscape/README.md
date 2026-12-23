@@ -1,0 +1,3 @@
+# MatPom Landscape
+
+Edytor Unity do tworzenia fikcyjnych krajobrazów artystycznych. Create > Landscape > Fictional Landscape Preset; wybierz preset i Tools > Landscape > Generate Selected. Każde uruchomienie zapisuje nową scenę pod Assets/GeneratedLandscapes, bez edycji istniejących scen. Rozciągłe pasujące kafle Terrain, trzy presety ukształtowania, opcjonalne własne materiały, dekoracyjne ścieżki z ręcznie wskazanych punktów, prefabrykaty roślinności i wizualna płaszczyzna wody. Domyślna scena ma neutralną kamerę i światło; bez dodanych zasobów i bez deklaracji fotorealizmu. Import Unity i render GPU: NOT_RUN.
