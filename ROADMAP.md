@@ -8,12 +8,12 @@ Kryteria realizuj w kolejności; zadania w Issues, wydania w Milestones. Oznacz 
 
 ## M0 Koncepcja
 
-- [x] M0.1 Cel, odbiorca i granice pakietu opisane w README i architekturze. | evidence: https://github.com/MatPomGit/lib-landskape/commit/b2ae97e3f929465aac16aee8ed85899aa63a1ba9
+- [x] M0.1 Cel, odbiorca i granice pakietu opisane w README i architekturze. | evidence: https://github.com/MatPomGit/lib-landscape/commit/b2ae97e3f929465aac16aee8ed85899aa63a1ba9
 - [ ] M0.2 Zatwierdź kryterium MVP: 2 × 2 przylegające kafle i scena ogrodowa odtwarzane z zapisanego presetu/ziarna, bez zmian istniejących zasobów.
 
 ## M1 Architektura
 
-- [x] M1.1 Bramki statyczne scaffold, budżety dokumentacji i regresje Pythona ukończone na bazowym SHA. | evidence: https://github.com/MatPomGit/lib-landskape/actions/runs/51491925173
+- [x] M1.1 Bramki statyczne scaffold, budżety dokumentacji i regresje Pythona ukończone na bazowym SHA. | evidence: https://github.com/MatPomGit/lib-landscape/actions/runs/51491925173
 - [ ] M1.2 Utrzymaj LandscapePreset/LandscapeBuilder; jawna skala i ziarno, ograniczone kafle, brak zewnętrznych usług i danych geograficznych.
 
 ## M2 MVP

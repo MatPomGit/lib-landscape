@@ -1,7 +1,7 @@
 schema_version: 1
 template_version: "1.0.0"
 repository_type: lib
-component_id: lib-landskape
+component_id: lib-landscape
 programme: null
 owner: MatPomGit
 updated: 2026-12-24
