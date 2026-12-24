@@ -8,5 +8,8 @@
   "author": {
     "name": "Mateusz Pomianek"
   },
-  "dependencies": {}
+  "dependencies": {
+    "com.unity.modules.terrain": "1.0.0",
+    "com.unity.modules.terrainphysics": "1.0.0"
+  }
 }

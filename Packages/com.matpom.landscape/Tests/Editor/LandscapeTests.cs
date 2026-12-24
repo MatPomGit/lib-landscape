@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEditor;
@@ -29,6 +30,15 @@ namespace MatPom.Landscape.Editor.Tests
                 if (j == 0) Assert.AreEqual(left[i,128], right[i,0]);
                 if (i == 0) Assert.AreEqual(left[128,j], top[0,j]);
             }
+        }
+
+        [Test]
+        public void TerrainModulesAreRegisteredInConsumer()
+        {
+            var names = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages()
+                .Select(package => package.name).ToArray();
+            Assert.Contains("com.unity.modules.terrain", names);
+            Assert.Contains("com.unity.modules.terrainphysics", names);
         }
 
         [Test]

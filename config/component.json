@@ -15,7 +15,10 @@
     "Packages/com.matpom.landscape"
   ],
   "api_contract": "config/api.json",
-  "dependencies": [],
+  "dependencies": [
+    { "name": "com.unity.modules.terrain", "version": "1.0.0" },
+    { "name": "com.unity.modules.terrainphysics", "version": "1.0.0" }
+  ],
   "peer_dependencies": [
     {
       "name": "Unity",
