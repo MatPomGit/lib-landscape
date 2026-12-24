@@ -156,10 +156,20 @@ namespace MatPom.Landscape.Editor
                 throw new IOException("Cannot create landscape output folder.");
             string folder = Output + "/" + name;
             var original = SceneManager.GetActiveScene();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            var scene = default(Scene);
+            string scenePath = folder + "/Landscape.unity";
             try
             {
-                if (!SceneManager.SetActiveScene(scene)) throw new InvalidOperationException("Cannot activate output scene.");
+                scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                if (!SceneManager.SetActiveScene(scene))
+                {
+                    if (!EditorSceneManager.SaveScene(scene, scenePath))
+                        throw new IOException("Cannot initialize output scene.");
+                    if (scene.IsValid()) EditorSceneManager.CloseScene(scene, true);
+                    scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
+                    if (!SceneManager.SetActiveScene(scene))
+                        throw new InvalidOperationException("Cannot activate output scene.");
+                }
                 if (demo) ConfigureDemo(p, folder);
                 Validate(p);
                 AssetDatabase.CreateAsset(UnityEngine.Object.Instantiate(p), folder + "/Preset.asset");
@@ -224,7 +234,6 @@ namespace MatPom.Landscape.Editor
                     RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
                     RenderSettings.ambientLight = new Color(0.45f, 0.48f, 0.51f);
                 }
-                string scenePath = folder + "/Landscape.unity";
                 if (!EditorSceneManager.SaveScene(scene, scenePath)) throw new IOException("Cannot save landscape.");
                 return scenePath;
             }
