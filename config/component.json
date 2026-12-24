@@ -2,7 +2,7 @@
   "schema_version": 1,
   "template_version": "1.0.0",
   "type": "lib",
-  "component_id": "lib-landskape",
+  "component_id": "lib-landscape",
   "display_name": "MatPom Landscape",
   "version": "0.1.0",
   "release_status": "development",
@@ -35,8 +35,8 @@
       "status": "NOT_RUN"
     }
   ],
-  "repository_url": "https://github.com/MatPomGit/lib-landskape",
-  "documentation_url": "https://github.com/MatPomGit/lib-landskape/tree/main/docs",
+  "repository_url": "https://github.com/MatPomGit/lib-landscape",
+  "documentation_url": "https://github.com/MatPomGit/lib-landscape/tree/main/docs",
   "published_package_url": null,
   "dependency_lockfiles": []
 }
