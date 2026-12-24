@@ -4,8 +4,9 @@ repository_type: lib
 component_id: lib-landskape
 programme: null
 owner: MatPomGit
-updated: 2026-12-23
+updated: 2026-12-24
 lifecycle: development
+# Odbiór wydania; bazowy EditMode Linux PASS opisany w docs/testing.md.
 evidence_status: not_run
 device_validation_status: not_run
 pages_status: not_configured
