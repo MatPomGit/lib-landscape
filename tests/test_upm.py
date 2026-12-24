@@ -16,7 +16,10 @@ class PackageContract(unittest.TestCase):
         self.assertIn("MatPom.Landscape.Editor.LandscapeBuilder.GenerateDemo", contract["public_entrypoints"])
         self.assertEqual(component["version"], manifest["version"])
         self.assertEqual(component["package_identifier"], manifest["name"])
-        self.assertEqual({}, manifest["dependencies"])
+        self.assertEqual({"com.unity.modules.terrain": "1.0.0",
+                          "com.unity.modules.terrainphysics": "1.0.0"}, manifest["dependencies"])
+        self.assertEqual(manifest["dependencies"],
+                         {d["name"]: d["version"] for d in component["dependencies"]})
         self.assertIn("Pomianek", manifest["author"]["name"])
         self.assertFalse((package / "Runtime").exists())
         guids = set()
