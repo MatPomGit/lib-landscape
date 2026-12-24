@@ -59,17 +59,36 @@ namespace MatPom.Landscape.Editor.Tests
         {
             if (!Shader.Find("Universal Render Pipeline/Lit") ||
                 !Shader.Find("Universal Render Pipeline/Terrain/Lit")) Assert.Ignore("URP required.");
-            string scene = LandscapeBuilder.GenerateDemo();
-            string folder = scene.Substring(0, scene.LastIndexOf('/'));
+            var original = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            string temporaryScene = "Assets/LandscapeTest-" + System.Guid.NewGuid().ToString("N") + ".unity";
+            bool temporarySave = string.IsNullOrEmpty(original.path);
+            string folder = null;
             try
             {
+                if (temporarySave)
+                {
+                    Assert.IsTrue(Application.isBatchMode, "Save the active scene before running this test interactively.");
+                    Assert.IsTrue(UnityEditor.SceneManagement.EditorSceneManager.SaveScene(original, temporaryScene));
+                }
+                string scene = LandscapeBuilder.GenerateDemo();
+                folder = scene.Substring(0, scene.LastIndexOf('/'));
                 Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<SceneAsset>(scene));
                 Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<TerrainLayer>(folder + "/Meadow.terrainlayer"));
                 Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<TerrainLayer>(folder + "/Earth.terrainlayer"));
                 Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Mesh>(folder + "/DecorativePath.asset"));
                 Assert.IsTrue(LandscapeBuilder.IsVisualPrefab(AssetDatabase.LoadAssetAtPath<GameObject>(folder + "/DemoTree.prefab")));
             }
-            finally { AssetDatabase.DeleteAsset(folder); }
+            finally
+            {
+                if (folder != null) AssetDatabase.DeleteAsset(folder);
+                if (temporarySave && AssetDatabase.LoadAssetAtPath<SceneAsset>(temporaryScene))
+                {
+                    UnityEditor.SceneManagement.EditorSceneManager.NewScene(
+                        UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,
+                        UnityEditor.SceneManagement.NewSceneMode.Single);
+                    AssetDatabase.DeleteAsset(temporaryScene);
+                }
+            }
         }
 
         [Test]
