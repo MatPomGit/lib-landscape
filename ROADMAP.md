@@ -1,51 +1,55 @@
 # ROADMAP
 
-Zakres: pierwsze stabilne wydanie. Zadania i błędy: GitHub Issues; grupy wydań: Milestones. Nie twórz BACKLOG.md ani TODO.md. SemVer jest niezależny od dojrzałości.
+Plan pierwszego stabilnego wydania, 2026-12-24. Stan źródła: UPM 0.1.0, Unity 6000.7.1f1. Fikcyjne krajobrazy do kompozycji obrazu: Terrain, dekoracyjne ścieżki, roślinność, woda. Materiały są przekazywane jako referencje.
 
-Zaznacz `[x]` wyłącznie po potwierdzeniu kryterium, dodając na końcu ` | evidence: https://github.com/OWNER/REPO/pull/123` (również issue, commit lub actions/runs). Dowód musi potwierdzać kryterium; sam link nie jest dowodem. Cofnij zaznaczenie, jeśli dowód utracił ważność. Szablon nie jest dowodem działania pakietu.
+Potwierdzono 6/6 testów EditMode w konsumenckim CI Studio na Linux/llvmpipe; wskazany pin 12dcefa ma identyczne drzewo jak sprawdzony main. Odbiór Windows/GPU nie jest potwierdzony. Nie oznacza to wydania.
 
-`python scripts/roadmap_progress.py` oblicza postęp jako udział spełnionych kryteriów oraz najwyższy kolejny w pełni ukończony etap od M0. Jest to miara realizacji kryteriów, nie nakładu pracy ani jakości. M8 oznacza utrzymanie po M7; dalsze wydania planuj w Issues/Milestones.
+Kryteria realizuj w kolejności; zadania w Issues, wydania w Milestones. Oznacz [x] wyłącznie po potwierdzeniu i podaj dowód. Postęp: `python scripts/roadmap_progress.py`. [Wspólny plan Studio](https://github.com/MatPomGit/unity-studio/blob/main/ROADMAP.md). Bez duplikowania API ani zbędnych zależności.
 
 ## M0 Koncepcja
 
-- [ ] M0.1 Uzgodniono cel, odbiorców i zakres
-- [ ] M0.2 Uzgodniono kryteria akceptacji MVP
+- [x] M0.1 Cel, odbiorca i granice pakietu opisane w README i architekturze. | evidence: https://github.com/MatPomGit/lib-landskape/commit/b2ae97e3f929465aac16aee8ed85899aa63a1ba9
+- [ ] M0.2 MVP: z zapisanego ziarna odtwórz dwa przylegające kafle i scenę ogrodową, zachowując istniejące zasoby.
 
 ## M1 Architektura
 
-- [ ] M1.1 Walidacja struktury przechodzi
-- [ ] M1.2 Uzgodniono rzeczywiste interfejsy i zależności
+- [x] M1.1 Bramki statyczne scaffold, budżety dokumentacji i regresje Pythona ukończone na bazowym SHA. | evidence: https://github.com/MatPomGit/lib-landskape/actions/runs/51491925173
+- [ ] M1.2 Utrzymaj LandscapePreset/LandscapeBuilder; jawna skala i ziarno, ograniczone kafle, brak zewnętrznych usług i danych geograficznych.
 
 ## M2 MVP
 
-- [ ] M2.1 Działa minimalny przepływ użytkownika
-- [ ] M2.2 Test dymny rzeczywistego MVP przechodzi
+- [ ] M2.1 Wygeneruj 2 × 2 kafle, preset, ścieżkę, roślinność i wodę. Sprawdź granice wysokości na sąsiadach w Unity.
+- [ ] M2.2 Wygeneruj ponownie z tym samym ziarnem i parametrami w odrębnym katalogu. Zachowaj źródłowy preset oraz wyniki poprzedniej próby.
 
 ## M3 Implementacja
 
-- [ ] M3.1 Zaimplementowano funkcje zakresu wydania
-- [ ] M3.2 Testy jednostkowe i przypadki brzegowe przechodzą
+- [x] M3.1 Bazowy zestaw 6 testów Unity EditMode przechodzi w konsumenckim CI na Linux/llvmpipe. | evidence: https://github.com/MatPomGit/unity-studio/actions/runs/51492852111
+- [ ] M3.2 Rozbuduj artystyczne warstwy podłoża, własne legalne drzewa/trawy, maski gęstości i wizualne warianty roślinności; zachowaj ograniczenia pamięci.
+- [ ] M3.3 Wprowadź czytelne presety bliskiego i dalszego planu, uproszczone modele roślin i podgląd; test zszycia, granic i błędnych parametrów.
 
 ## M4 Walidacja
 
-- [ ] M4.1 Testy integracyjne i regresyjne na platformach docelowych przechodzą
-- [ ] M4.2 Zweryfikowano bezpieczeństwo, licencje i zależności
+- [ ] M4.1 Odbierz neutralną scenę szerokiego krajobrazu w Studio. Sprawdź szwy, z-fighting, przejścia LOD, cienie i odbicia w ujęciach Draft/Film.
+- [ ] M4.2 Zmierz pamięć, czas generowania i czas kadru z identycznego ujęcia; zmieniaj budżety tylko na podstawie pomiarów Andromedy.
+- [ ] M4.3 Sprawdź zależności, licencje i pochodzenie zasobów. Zachowaj dane prywatne lokalnie.
 
 ## M5 Użyteczność
 
-- [ ] M5.1 Instalacja i przykład działają w czystym środowisku
-- [ ] M5.2 Dokumentacja odpowiada rzeczywistemu API lub interfejsowi
+- [ ] M5.1 Przygotuj trzy zapisy presetów: ogród, wzgórza i otwarty krajobraz. Przekazuj kompozycję Studio bez kopiowania generatora.
+- [ ] M5.2 Użytkownik może zmieniać ziarno, warstwy, roślinność i kompozycję ręcznie, bez utraty własnych poprzednich scen.
 
 ## M6 Stabilizacja
 
-- [ ] M6.1 Zweryfikowano kontrakt, SemVer i migracje
-- [ ] M6.2 Bramki wydania oraz niezależny review zakończone
+- [ ] M6.1 Sprawdź stabilność publicznego API, SemVer, migrację danych i kompatybilność przypiętego konsumenta; bez zmian historycznych snapshotów.
+- [ ] M6.2 Zamknij rzeczywiste regresje, przeprowadź niezależny review i potwierdź dokładny HEAD.
 
 ## M7 Wydanie stabilne
 
-- [ ] M7.1 Autoryzowane stabilne wydanie z identyfikowalnym artefaktem jest dostępne
-- [ ] M7.2 Instalacja wydanego artefaktu i test odbiorcy przechodzą
+- [ ] M7.1 Po osobnej autoryzacji przygotuj wersję stabilną z identyfikowalnym artefaktem i sumą kontrolną.
+- [ ] M7.2 Czysta instalacja pakietu i odbiór docelowej sceny Studio po przypięciu nowej wersji przechodzą.
 
-## Najbliższe prace
+## Kierunek po MVP
 
-M2–M3: import, testy EditMode, wygenerowanie i kontrola neutralnej sceny oraz dekoracji. M4–M5: test odbiorcy unity-studio, render na GPU, ocena licencji. M6–M7: niezależny review i autoryzowane wydanie. Testy Unity oczekują na wykonanie.
+Po odbiorze zwiększ obszar widoczny kompozycyjnie wyłącznie warunkowo względem pamięci i wizerunku. Nie wprowadzaj GIS, routingu, nawigacji ani symulacji ruchu.
+
+Publikacja tylko po odbiorze M6, prawach do dystrybucji i zgodzie właściciela.
