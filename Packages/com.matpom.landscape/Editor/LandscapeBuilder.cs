@@ -266,7 +266,8 @@ namespace MatPom.Landscape.Editor
             texture.Apply();
             AssetDatabase.CreateAsset(texture, folder + "/" + name + "Texture.asset");
             var layer = new TerrainLayer
-            { name = name, diffuseTexture = texture, tileSize = new Vector2(4, 4), smoothness = 0.1f };
+            { name = name, diffuseTexture = texture, tileSize = new Vector2(4, 4), smoothness = 0.1f,
+              smoothnessSource = TerrainLayerSmoothnessSource.ConstantOnly };
             AssetDatabase.CreateAsset(layer, folder + "/" + name + ".terrainlayer");
             return layer;
         }
@@ -361,13 +362,13 @@ namespace MatPom.Landscape.Editor
                 {
                     Vector2 delta = points[i] - points[i - 1];
                     Vector2 normal = new Vector2(-delta.y, delta.x).normalized * p.pathWidth * 0.5f;
-                    int steps = Mathf.Clamp(Mathf.CeilToInt(delta.magnitude / 10f), 1, 128);
+                    int steps = Mathf.Clamp(Mathf.CeilToInt(delta.magnitude / 2f), 1, 512);
                     int start = vertices.Count;
                     for (int s = 0; s <= steps; s++)
                     {
                         Vector2 center = Vector2.Lerp(points[i - 1], points[i], s / (float)steps);
                         foreach (Vector2 point in new[] { center - normal, center + normal })
-                            vertices.Add(new Vector3(point.x, Surface(p, tiles, point.x, point.y) + 0.08f, point.y));
+                            vertices.Add(new Vector3(point.x, Surface(p, tiles, point.x, point.y) + 0.12f, point.y));
                         uv.Add(new Vector2(0, s / (float)steps)); uv.Add(new Vector2(1, s / (float)steps));
                         if (s > 0)
                         {
